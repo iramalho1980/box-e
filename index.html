@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard BOX-e - Suporte</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --text-color: #ffffff;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #19547b;
+            background: linear-gradient(to right, #19547b, #ffd89b);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        /* Glassmorphism Container */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            padding: 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        h1 {
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Grid de Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .card span {
+            font-weight: 500;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Seletor de Skin (Engrenagem) */
+        .skin-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .gear-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .gear-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        .skin-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            width: 200px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .skin-menu.active {
+            display: flex;
+        }
+
+        .skin-option {
+            height: 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: var(--transition);
+        }
+
+        .skin-option:hover {
+            transform: scale(1.05);
+        }
+
+        /* Popup / Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            width: 800px;
+            height: 600px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #333;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Estilização das Skins */
+        .skin-1 { background: linear-gradient(to right, #19547b, #ffd89b); }
+        .skin-2 { background: linear-gradient(to right, #004e92, #000428); }
+        .skin-3 { background: linear-gradient(to right, #237A57, #093028); }
+        .skin-4 { background: linear-gradient(to right, #283E51, #4B79A1); }
+        .skin-5 { background: linear-gradient(to right, #2C5364, #203A43, #0F2027); }
+
+    </style>
+</head>
+<body>
+
+    <div class="skin-selector">
+        <div class="gear-btn" id="gearBtn">
+            <i class="fas fa-cog"></i>
+        </div>
+        <div class="skin-menu" id="skinMenu">
+            <div class="skin-option skin-1" onclick="changeSkin(1)"></div>
+            <div class="skin-option skin-2" onclick="changeSkin(2)"></div>
+            <div class="skin-option skin-3" onclick="changeSkin(3)"></div>
+            <div class="skin-option skin-4" onclick="changeSkin(4)"></div>
+            <div class="skin-option skin-5" onclick="changeSkin(5)"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Central de Ajuda BOX-e</h1>
+        <div class="grid">
+            <div class="card" onclick="openModal('CONFIGURAR BOX-e', 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=950&palavraChave=Como%20contratar%20e%20configurar%20Box-e?&modulosSelecionados=0&intencaoID=0')">
+                <i class="fas fa-tools"></i>
+                <span>CONFIGURAR BOX-e</span>
+            </div>
+            <div class="card" onclick="openModal('HABILITAR CLIENTES BOX-e', 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=6027&palavraChave=Como%20habilitar%20empresas%20para%20usar%20o%20BOX-e?&modulosSelecionados=0&intencaoID=0')">
+                <i class="fas fa-user-check"></i>
+                <span>HABILITAR CLIENTES BOX-e</span>
+            </div>
+            <div class="card" onclick="openModal('CONSULTAR NOTAS NO BOX-e', 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=6109&palavraChave=Como%20fazer%20download%20de%20Documentos%20Fiscais%20do%20Box-e%20no%20Portal%20do%20Cliente?&modulosSelecionados=0&intencaoID=0')">
+                <i class="fas fa-search-dollar"></i>
+                <span>CONSULTAR NOTAS NO BOX-e</span>
+            </div>
+            <div class="card" onclick="openModal('IMPORTAR AS NOTAS DO BOX-e', 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=8931&palavraChave=BOX%20E&modulosSelecionados=0&intencaoID=0')">
+                <i class="fas fa-file-import"></i>
+                <span>IMPORTAR AS NOTAS DO BOX-e</span>
+            </div>
+            <div class="card" onclick="openModal('CONFIGURAR O ENVIA BOX-e', 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=949&palavraChave=box%20e&modulosSelecionados=0&intencaoID=0')">
+                <i class="fas fa-paper-plane"></i>
+                <span>CONFIGURAR O ENVIA BOX-e</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Suporte</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <iframe id="modalFrame" src=""></iframe>
+        </div>
+    </div>
+
+    <script>
+        const gearBtn = document.getElementById('gearBtn');
+        const skinMenu = document.getElementById('skinMenu');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalFrame = document.getElementById('modalFrame');
+        const modalTitle = document.getElementById('modalTitle');
+
+        // Toggle Menu de Skins
+        gearBtn.addEventListener('click', () => {
+            skinMenu.classList.toggle('active');
+        });
+
+        // Fechar menu ao clicar fora
+        document.addEventListener('click', (e) => {
+            if (!gearBtn.contains(e.target) && !skinMenu.contains(e.target)) {
+                skinMenu.classList.remove('active');
+            }
+        });
+
+        // Mudar Skin
+        function changeSkin(id) {
+            const body = document.body;
+            const skins = [
+                'linear-gradient(to right, #19547b, #ffd89b)',
+                'linear-gradient(to right, #004e92, #000428)',
+                'linear-gradient(to right, #237A57, #093028)',
+                'linear-gradient(to right, #283E51, #4B79A1)',
+                'linear-gradient(to right, #2C5364, #203A43, #0F2027)'
+            ];
+            body.style.background = skins[id-1];
+            skinMenu.classList.remove('active');
+        }
+
+        // Abrir Modal
+        function openModal(title, url) {
+            modalTitle.innerText = title;
+            modalFrame.src = url;
+            modalOverlay.style.display = 'flex';
+        }
+
+        // Fechar Modal
+        function closeModal() {
+            modalOverlay.style.display = 'none';
+            modalFrame.src = '';
+        }
+
+        // Fechar modal ao clicar no overlay
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+    </script>
+</body>
+</html>
